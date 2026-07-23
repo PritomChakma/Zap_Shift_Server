@@ -6,7 +6,7 @@ require("dotenv").config();
 const { MongoClient, ServerApiVersion } = require("mongodb");
 
 const uri =
-  `mongodb+srv://${process.envDB_user}:${process.env.DB_pass}@cluster0.nzorc.mongodb.net/?appName=Cluster0`;
+  `mongodb+srv://${process.env.DB_user}:${process.env.DB_pass}@cluster0.nzorc.mongodb.net/?appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -26,6 +26,17 @@ const parcelCollection= DB.collection("parcel");
 
 // parecl api
 app.get("/parcel", async(req, res)=>{
+
+    const query ={}
+    const {email} = req.query
+
+    if(email){
+     query.senderEmail = email
+    }
+
+    const cursor = parcelCollection.find(query)
+    const result = await cursor.toArray()
+    res.send(result)
 
 })
 
