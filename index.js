@@ -1,0 +1,60 @@
+const express = require("express");
+var cors = require("cors");
+const app = express();
+const port = process.env.PORT || 3000;
+require("dotenv").config();
+const { MongoClient, ServerApiVersion } = require("mongodb");
+
+const uri =
+  `mongodb+srv://${process.envDB_user}:${process.env.DB_pass}@cluster0.nzorc.mongodb.net/?appName=Cluster0`;
+
+// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  },
+});
+
+async function run() {
+  try {
+    await client.connect();
+const DB = client.db("zap_shift");
+const parcelCollection= DB.collection("parcel");
+
+
+// parecl api
+app.get("/parcel", async(req, res)=>{
+
+})
+
+app.post("/parcel", async(req, res)=>{
+    const parcel = req.body;
+    const result = await parcelCollection.insertOne(parcel)
+    res.send(result)
+})
+
+
+
+
+    await client.db("admin").command({ ping: 1 });
+    console.log(
+      "Pinged your deployment. You successfully connected to MongoDB!",
+    );
+  } finally {
+    // await client.close();
+  }
+}
+run().catch(console.dir);
+
+app.use(express.json());
+app.use(cors());
+
+app.get("/", (req, res) => {
+  res.send("ZaP Shift is RUnning");
+});
+
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`);
+});
