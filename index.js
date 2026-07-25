@@ -36,6 +36,13 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/parcel/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await parcelCollection.findOne(query);
+      res.send(result);
+    });
+
     app.post("/parcel", async (req, res) => {
       const parcel = req.body;
       // parcel created time
