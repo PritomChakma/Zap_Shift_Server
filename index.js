@@ -3,10 +3,9 @@ var cors = require("cors");
 const app = express();
 const port = process.env.PORT || 3000;
 require("dotenv").config();
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
-const uri =
-  `mongodb+srv://${process.env.DB_user}:${process.env.DB_pass}@cluster0.nzorc.mongodb.net/?appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.DB_user}:${process.env.DB_pass}@cluster0.nzorc.mongodb.net/?appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -20,36 +19,37 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     await client.connect();
-const DB = client.db("zap_shift");
-const parcelCollection= DB.collection("parcel");
+    const DB = client.db("zap_shift");
+    const parcelCollection = DB.collection("parcel");
 
+    // parecl api
+    app.get("/parcel", async (req, res) => {
+      const query = {};
+      const { email } = req.query;
 
-// parecl api
-app.get("/parcel", async(req, res)=>{
+      if (email) {
+        query.senderEmail = email;
+      }
+      const options = { sort: { createdAt: -1 } };
+      const cursor = parcelCollection.find(query);
+      const result = await cursor.toArray();
+      res.send(result);
+    });
 
-    const query ={}
-    const {email} = req.query
+    app.post("/parcel", async (req, res) => {
+      const parcel = req.body;
+      // parcel created time
+      parcel.createdAt = new Date();
+      const result = await parcelCollection.insertOne(parcel);
+      res.send(result);
+    });
 
-    if(email){
-     query.senderEmail = email
-    }
-
-    const cursor = parcelCollection.find(query)
-    const result = await cursor.toArray()
-    res.send(result)
-
-})
-
-app.post("/parcel", async(req, res)=>{
-    const parcel = req.body;
-    // parcel created time 
-    parcel.createdAt = new Date()
-    const result = await parcelCollection.insertOne(parcel)
-    res.send(result)
-})
-
-
-
+    app.delete("/parcel/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await parcelCollection.deleteOne(query);
+      res.send(result);
+    });
 
     await client.db("admin").command({ ping: 1 });
     console.log(
