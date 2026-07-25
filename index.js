@@ -42,6 +42,8 @@ app.get("/parcel", async(req, res)=>{
 
 app.post("/parcel", async(req, res)=>{
     const parcel = req.body;
+    // parcel created time 
+    parcel.createdAt = new Date()
     const result = await parcelCollection.insertOne(parcel)
     res.send(result)
 })
