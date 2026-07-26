@@ -4,6 +4,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 require("dotenv").config();
 const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
+const stripe = require("stripe")("process.env.STRIPE_KEY");
 
 const uri = `mongodb+srv://${process.env.DB_user}:${process.env.DB_pass}@cluster0.nzorc.mongodb.net/?appName=Cluster0`;
 
@@ -56,6 +57,30 @@ async function run() {
       const query = { _id: new ObjectId(id) };
       const result = await parcelCollection.deleteOne(query);
       res.send(result);
+    });
+
+    // Payment related works
+    app.post("/create-checkout-session", async (req, res) => {
+      const paymentInfo = req.body;
+      const session = await stripe.checkout.sessions.create({
+        line_items: [
+          {
+            price_data: {
+              currency: "USD",
+              unit_amount: 1500,
+              product_data: {
+                name: paymentInfo.parcelName,
+              },
+            },
+            // Provide the exact Price ID (for example, price_1234) of the product you want to sell
+            price: "{{PRICE_ID}}",
+            quantity: 1,
+          },
+        ],
+        customer_email: paymentInfo.senderEmail,
+        mode: "payment",
+        success_url: `${`process.env.WEB_DOMAIN`}/dashboard/payment-success`,
+      });
     });
 
     await client.db("admin").command({ ping: 1 });
