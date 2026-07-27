@@ -4,7 +4,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 require("dotenv").config();
 const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
-const stripe = require("stripe")("process.env.STRIPE_KEY");
+const stripe = require("stripe")(process.env.STRIPE_KEY);
 
 const uri = `mongodb+srv://${process.env.DB_user}:${process.env.DB_pass}@cluster0.nzorc.mongodb.net/?appName=Cluster0`;
 
@@ -62,25 +62,33 @@ async function run() {
     // Payment related works
     app.post("/create-checkout-session", async (req, res) => {
       const paymentInfo = req.body;
+
+      const amount = Number(paymentInfo.cost) * 100;
+
       const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
         line_items: [
           {
             price_data: {
-              currency: "USD",
-              unit_amount: 1500,
+              currency: "usd",
+              unit_amount: amount,
               product_data: {
                 name: paymentInfo.parcelName,
               },
             },
-            // Provide the exact Price ID (for example, price_1234) of the product you want to sell
-            price: "{{PRICE_ID}}",
             quantity: 1,
           },
         ],
         customer_email: paymentInfo.senderEmail,
         mode: "payment",
-        success_url: `${`process.env.WEB_DOMAIN`}/dashboard/payment-success`,
+        metadata: {
+          parcelId: paymentInfo.parcelId,
+        },
+        success_url: `${process.env.WEB_DOMAIN}/dashboard/payment-success`,
+        cancel_url: `${process.env.WEB_DOMAIN}/dashboard/payment-cancelled`,
       });
+
+      res.send({ url: session.url });
     });
 
     await client.db("admin").command({ ping: 1 });
