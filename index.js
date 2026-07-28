@@ -91,6 +91,12 @@ async function run() {
       res.send({ url: session.url });
     });
 
+    app.patch("/payment-sucess", async (req, res) => {
+      const sessionId = req.query.session_id;
+      console.log("session_id", sessionId);
+      res.send({ sucess: true });
+    });
+
     await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!",
