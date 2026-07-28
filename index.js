@@ -91,10 +91,15 @@ async function run() {
       res.send({ url: session.url });
     });
 
-    app.patch("/payment-sucess", async (req, res) => {
+    app.patch("/payment-success", async (req, res) => {
       const sessionId = req.query.session_id;
-      console.log("session_id", sessionId);
-      res.send({ sucess: true });
+
+      console.log("session_id:", sessionId);
+
+      res.send({
+        success: true,
+        sessionId,
+      });
     });
 
     await client.db("admin").command({ ping: 1 });
